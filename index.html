@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Padelresultat</title>
+<title>Rejoice Padelturneringar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -231,7 +231,7 @@
 <div class="gate" id="gate">
   <div class="gate-card">
     <div class="ball">●</div>
-    <h1>Padelresultat</h1>
+    <h1>Rejoice Padelturneringar</h1>
     <p>Ange lösenord för att se matcher och tabeller.</p>
     <form id="gateForm">
       <input type="password" id="gatePw" autocomplete="off" placeholder="Lösenord" autofocus>
@@ -244,12 +244,11 @@
 <div class="wrap" id="appWrap" hidden>
   <header class="top">
     <div class="brand">
-      <h1><span class="ball">●</span> Padelresultat</h1>
+      <h1><span class="ball">●</span> Rejoice Padelturneringar</h1>
       <span class="meta-pill" id="metaPill"></span>
     </div>
-    <div class="tsel" id="tournamentSelectWrap" hidden>
-      Turnering:
-      <select id="tournamentSelect"></select>
+    <div class="tsel" id="tournamentSelectWrap">
+      Turnering: <span id="tournamentLabel"></span>
     </div>
     <nav class="tabs" role="tablist" aria-label="Vyer">
       <button role="tab" data-tab="resultat">Resultat</button>
@@ -303,8 +302,16 @@
     });
     var list = Object.values(totals);
     list.sort(function(a,b){ return b.points - a.points || a.name.localeCompare(b.name,'sv'); });
-    list.forEach(function(p,i){ p.rank = i+1; });
+    assignRanks(list, function(p){ return p.points; });
     return list;
+  }
+
+  // Shared ranking: equal values share the same rank, and the rank
+  // number after a tie skips ahead (1, 2, 2, 4 — "delad bronsplats").
+  function assignRanks(sortedList, valueOf){
+    sortedList.forEach(function(p, i){
+      p.rank = (i > 0 && valueOf(p) === valueOf(sortedList[i-1])) ? sortedList[i-1].rank : i+1;
+    });
   }
 
   function marathonStandings(data){
@@ -336,16 +343,23 @@
     var main = document.getElementById("main");
     var t = currentTournament();
 
-    // header meta + tournament selector
-    var selWrap = document.getElementById("tournamentSelectWrap");
-    var sel = document.getElementById("tournamentSelect");
+    // header meta + tournament name / selector
+    var label = document.getElementById("tournamentLabel");
     if(state.data.tournaments.length > 1){
-      selWrap.hidden = false;
+      label.innerHTML = '<select id="tournamentSelect"></select>';
+      var sel = document.getElementById("tournamentSelect");
       sel.innerHTML = state.data.tournaments.map(function(tt){
         return '<option value="'+esc(tt.id)+'"'+(tt.id===state.tournamentId?' selected':'')+'>'+esc(tt.name)+'</option>';
       }).join("");
+      sel.addEventListener('change', function(e){
+        state.tournamentId = e.target.value;
+        state.round = null;
+        render();
+      });
+    } else if(t){
+      label.textContent = t.name;
     } else {
-      selWrap.hidden = true;
+      label.textContent = "";
     }
 
     var metaPill = document.getElementById("metaPill");
@@ -462,7 +476,7 @@
     var sorted = list.slice().sort(function(a,b){
       return b[sortKey]-a[sortKey] || b.points - a.points || a.name.localeCompare(b.name,'sv');
     });
-    sorted.forEach(function(p,i){ p.rank = i+1; });
+    assignRanks(sorted, function(p){ return p[sortKey]; });
 
     main.innerHTML = "";
     var tableWrap = document.createElement("div");
@@ -505,11 +519,6 @@
 
   document.querySelectorAll('nav.tabs button').forEach(function(b){
     b.addEventListener('click', function(){ setTab(b.dataset.tab); });
-  });
-  document.getElementById('tournamentSelect').addEventListener('change', function(e){
-    state.tournamentId = e.target.value;
-    state.round = null;
-    render();
   });
 
   window.addEventListener('hashchange', function(){

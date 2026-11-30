@@ -2,7 +2,7 @@
  "tournaments": [
   {
    "id": "rejoice-advent-americano-2026",
-   "name": "Rejoice Advent Americano",
+   "name": "Advent Americano",
    "gameType": "Americano",
    "numPlayers": 16,
    "totalRounds": 8,
