@@ -1,0 +1,470 @@
+{
+ "tournaments": [
+  {
+   "id": "rejoice-advent-americano-2026",
+   "name": "Rejoice Advent Americano",
+   "gameType": "Americano",
+   "numPlayers": 16,
+   "totalRounds": 9,
+   "roundsPlayed": 8,
+   "rounds": [
+    {
+     "round": 1,
+     "matches": [
+      {
+       "court": 1,
+       "team1": [
+        "Andreas Rehbäck",
+        "Marcus Sträng"
+       ],
+       "team2": [
+        "Bobo Mårtensson",
+        "Fredrik Laurantzon"
+       ],
+       "score1": 13,
+       "score2": 11
+      },
+      {
+       "court": 2,
+       "team1": [
+        "Magnus Wenger",
+        "Micke Wendin"
+       ],
+       "team2": [
+        "Dennis Söderman",
+        "Mathias Bohlin"
+       ],
+       "score1": 9,
+       "score2": 15
+      },
+      {
+       "court": 3,
+       "team1": [
+        "Andreas Nilsson",
+        "Jonas Thurfors"
+       ],
+       "team2": [
+        "David Treijs",
+        "Peter Sundström"
+       ],
+       "score1": 12,
+       "score2": 12
+      },
+      {
+       "court": 4,
+       "team1": [
+        "Johan Dagh",
+        "Mattias Dahlberg"
+       ],
+       "team2": [
+        "Johan Sandgärde",
+        "Mats S"
+       ],
+       "score1": 7,
+       "score2": 17
+      }
+     ]
+    },
+    {
+     "round": 2,
+     "matches": [
+      {
+       "court": 1,
+       "team1": [
+        "Andreas Nilsson",
+        "Marcus Sträng"
+       ],
+       "team2": [
+        "Andreas Rehbäck",
+        "Jonas Thurfors"
+       ],
+       "score1": 11,
+       "score2": 13
+      },
+      {
+       "court": 2,
+       "team1": [
+        "Mattias Dahlberg",
+        "Micke Wendin"
+       ],
+       "team2": [
+        "Johan Dagh",
+        "Magnus Wenger"
+       ],
+       "score1": 16,
+       "score2": 8
+      },
+      {
+       "court": 3,
+       "team1": [
+        "David Treijs",
+        "Fredrik Laurantzon"
+       ],
+       "team2": [
+        "Bobo Mårtensson",
+        "Peter Sundström"
+       ],
+       "score1": 11,
+       "score2": 13
+      },
+      {
+       "court": 4,
+       "team1": [
+        "Mathias Bohlin",
+        "Mats S"
+       ],
+       "team2": [
+        "Dennis Söderman",
+        "Johan Sandgärde"
+       ],
+       "score1": 6,
+       "score2": 18
+      }
+     ]
+    },
+    {
+     "round": 3,
+     "matches": [
+      {
+       "court": 1,
+       "team1": [
+        "David Treijs",
+        "Mats S"
+       ],
+       "team2": [
+        "Fredrik Laurantzon",
+        "Mathias Bohlin"
+       ],
+       "score1": 18,
+       "score2": 6
+      },
+      {
+       "court": 2,
+       "team1": [
+        "Andreas Nilsson",
+        "Mattias Dahlberg"
+       ],
+       "team2": [
+        "Marcus Sträng",
+        "Micke Wendin"
+       ],
+       "score1": 11,
+       "score2": 13
+      },
+      {
+       "court": 3,
+       "team1": [
+        "Andreas Rehbäck",
+        "Magnus Wenger"
+       ],
+       "team2": [
+        "Johan Dagh",
+        "Jonas Thurfors"
+       ],
+       "score1": 13,
+       "score2": 11
+      },
+      {
+       "court": 4,
+       "team1": [
+        "Bobo Mårtensson",
+        "Dennis Söderman"
+       ],
+       "team2": [
+        "Johan Sandgärde",
+        "Peter Sundström"
+       ],
+       "score1": 12,
+       "score2": 12
+      }
+     ]
+    },
+    {
+     "round": 4,
+     "matches": [
+      {
+       "court": 1,
+       "team1": [
+        "Dennis Söderman",
+        "Magnus Wenger"
+       ],
+       "team2": [
+        "Andreas Rehbäck",
+        "Bobo Mårtensson"
+       ],
+       "score1": 12,
+       "score2": 12
+      },
+      {
+       "court": 2,
+       "team1": [
+        "Jonas Thurfors",
+        "Peter Sundström"
+       ],
+       "team2": [
+        "Johan Dagh",
+        "Johan Sandgärde"
+       ],
+       "score1": 17,
+       "score2": 7
+      },
+      {
+       "court": 3,
+       "team1": [
+        "Fredrik Laurantzon",
+        "Marcus Sträng"
+       ],
+       "team2": [
+        "Mathias Bohlin",
+        "Micke Wendin"
+       ],
+       "score1": 11,
+       "score2": 13
+      },
+      {
+       "court": 4,
+       "team1": [
+        "Mats S",
+        "Mattias Dahlberg"
+       ],
+       "team2": [
+        "Andreas Nilsson",
+        "David Treijs"
+       ],
+       "score1": 12,
+       "score2": 12
+      }
+     ]
+    },
+    {
+     "round": 5,
+     "matches": [
+      {
+       "court": 1,
+       "team1": [
+        "Johan Sandgärde",
+        "Mathias Bohlin"
+       ],
+       "team2": [
+        "Johan Dagh",
+        "Micke Wendin"
+       ],
+       "score1": 6,
+       "score2": 18
+      },
+      {
+       "court": 2,
+       "team1": [
+        "Jonas Thurfors",
+        "Marcus Sträng"
+       ],
+       "team2": [
+        "Fredrik Laurantzon",
+        "Peter Sundström"
+       ],
+       "score1": 15,
+       "score2": 9
+      },
+      {
+       "court": 3,
+       "team1": [
+        "Magnus Wenger",
+        "Mattias Dahlberg"
+       ],
+       "team2": [
+        "Dennis Söderman",
+        "Mats S"
+       ],
+       "score1": 9,
+       "score2": 15
+      },
+      {
+       "court": 4,
+       "team1": [
+        "Bobo Mårtensson",
+        "David Treijs"
+       ],
+       "team2": [
+        "Andreas Nilsson",
+        "Andreas Rehbäck"
+       ],
+       "score1": 17,
+       "score2": 7
+      }
+     ]
+    },
+    {
+     "round": 6,
+     "matches": [
+      {
+       "court": 1,
+       "team1": [
+        "Dennis Söderman",
+        "Peter Sundström"
+       ],
+       "team2": [
+        "Fredrik Laurantzon",
+        "Mats S"
+       ],
+       "score1": 16,
+       "score2": 8
+      },
+      {
+       "court": 2,
+       "team1": [
+        "David Treijs",
+        "Mathias Bohlin"
+       ],
+       "team2": [
+        "Bobo Mårtensson",
+        "Johan Sandgärde"
+       ],
+       "score1": 11,
+       "score2": 13
+      },
+      {
+       "court": 3,
+       "team1": [
+        "Andreas Rehbäck",
+        "Johan Dagh"
+       ],
+       "team2": [
+        "Andreas Nilsson",
+        "Micke Wendin"
+       ],
+       "score1": 12,
+       "score2": 12
+      },
+      {
+       "court": 4,
+       "team1": [
+        "Marcus Sträng",
+        "Mattias Dahlberg"
+       ],
+       "team2": [
+        "Jonas Thurfors",
+        "Magnus Wenger"
+       ],
+       "score1": 14,
+       "score2": 10
+      }
+     ]
+    },
+    {
+     "round": 7,
+     "matches": [
+      {
+       "court": 1,
+       "team1": [
+        "Andreas Rehbäck",
+        "Dennis Söderman"
+       ],
+       "team2": [
+        "Johan Dagh",
+        "Peter Sundström"
+       ],
+       "score1": 11,
+       "score2": 13
+      },
+      {
+       "court": 2,
+       "team1": [
+        "Fredrik Laurantzon",
+        "Micke Wendin"
+       ],
+       "team2": [
+        "Andreas Nilsson",
+        "Mats S"
+       ],
+       "score1": 10,
+       "score2": 14
+      },
+      {
+       "court": 3,
+       "team1": [
+        "David Treijs",
+        "Mattias Dahlberg"
+       ],
+       "team2": [
+        "Marcus Sträng",
+        "Mathias Bohlin"
+       ],
+       "score1": 10,
+       "score2": 14
+      },
+      {
+       "court": 4,
+       "team1": [
+        "Johan Sandgärde",
+        "Jonas Thurfors"
+       ],
+       "team2": [
+        "Bobo Mårtensson",
+        "Magnus Wenger"
+       ],
+       "score1": 14,
+       "score2": 10
+      }
+     ]
+    },
+    {
+     "round": 8,
+     "matches": [
+      {
+       "court": 1,
+       "team1": [
+        "Fredrik Laurantzon",
+        "Jonas Thurfors"
+       ],
+       "team2": [
+        "Johan Sandgärde",
+        "Micke Wendin"
+       ],
+       "score1": 8,
+       "score2": 16
+      },
+      {
+       "court": 2,
+       "team1": [
+        "Dennis Söderman",
+        "Mattias Dahlberg"
+       ],
+       "team2": [
+        "Andreas Rehbäck",
+        "David Treijs"
+       ],
+       "score1": 13,
+       "score2": 11
+      },
+      {
+       "court": 3,
+       "team1": [
+        "Johan Dagh",
+        "Mathias Bohlin"
+       ],
+       "team2": [
+        "Marcus Sträng",
+        "Peter Sundström"
+       ],
+       "score1": 8,
+       "score2": 16
+      },
+      {
+       "court": 4,
+       "team1": [
+        "Andreas Nilsson",
+        "Bobo Mårtensson"
+       ],
+       "team2": [
+        "Magnus Wenger",
+        "Mats S"
+       ],
+       "score1": 16,
+       "score2": 8
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

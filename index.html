@@ -1,0 +1,487 @@
+<title>Padelresultat</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Layout: sticky header (tournament + tabs) above a scrolling content area;
+     round picker as wrapping pill row; match results as a responsive card grid;
+     standings as a single scrollable table. Mobile stacks to one column throughout. */
+  :root{
+    --bg:#f3f6ef;
+    --surface:#ffffff;
+    --surface-2:#e9efe0;
+    --fg:#16241c;
+    --fg-muted:#5c6b60;
+    --accent:#5a8f00;
+    --accent-ink:#ffffff;
+    --border:rgba(22,36,28,0.12);
+    --win-bg:rgba(90,143,0,0.10);
+    --rank1:#e8c14a;
+    --rank2:#b9c2cc;
+    --rank3:#c98a4d;
+    --font-display:'Space Grotesk', 'Segoe UI', sans-serif;
+    --font-body:'Inter', 'Segoe UI', sans-serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0b1726;
+      --surface:#11263c;
+      --surface-2:#163653;
+      --fg:#eef3f7;
+      --fg-muted:#93a8bd;
+      --accent:#d7ff3d;
+      --accent-ink:#15210a;
+      --border:rgba(255,255,255,0.10);
+      --win-bg:rgba(215,255,61,0.12);
+      --rank1:#e8c14a;
+      --rank2:#9fb0bf;
+      --rank3:#c98a4d;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0b1726;
+    --surface:#11263c;
+    --surface-2:#163653;
+    --fg:#eef3f7;
+    --fg-muted:#93a8bd;
+    --accent:#d7ff3d;
+    --accent-ink:#15210a;
+    --border:rgba(255,255,255,0.10);
+    --win-bg:rgba(215,255,61,0.12);
+    --rank1:#e8c14a;
+    --rank2:#9fb0bf;
+    --rank3:#c98a4d;
+    color-scheme: dark;
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    background:var(--bg);
+    color:var(--fg);
+    font-family:var(--font-body);
+    padding-left:max(16px, env(safe-area-inset-left,0px));
+    padding-right:max(16px, env(safe-area-inset-right,0px));
+    padding-block:0;
+  }
+  h1,h2,h3,.disp{font-family:var(--font-display); text-wrap:balance;}
+  .tabular{font-variant-numeric:tabular-nums;}
+
+  .wrap{max-width:900px; margin:0 auto; padding-bottom:3rem;}
+
+  header.top{
+    position:sticky; top:env(safe-area-inset-top,0px); z-index:10;
+    background:var(--bg);
+    padding-top:1.25rem; padding-bottom:.75rem;
+    border-bottom:1px solid var(--border);
+  }
+  body::before{
+    content:""; position:fixed; inset:0 0 auto; height:env(safe-area-inset-top,0px);
+    z-index:10; background:var(--bg);
+  }
+
+  .brand{display:flex; align-items:baseline; justify-content:space-between; gap:.75rem; flex-wrap:wrap;}
+  .brand h1{font-size:1.5rem; font-weight:700; margin:0; letter-spacing:-0.02em;}
+  .brand .ball{color:var(--accent);}
+
+  .tsel{
+    margin-top:.6rem; font-size:.95rem; color:var(--fg-muted);
+    display:flex; flex-wrap:wrap; gap:.4rem 1rem; align-items:center;
+  }
+  .tsel select{
+    font:inherit; color:var(--fg); background:var(--surface); border:1px solid var(--border);
+    border-radius:8px; padding:.3rem .55rem; font-family:var(--font-body); font-weight:600;
+  }
+  .meta-pill{
+    background:var(--surface-2); border-radius:999px; padding:.15rem .65rem; font-size:.8rem;
+    font-weight:600; color:var(--fg-muted);
+  }
+
+  nav.tabs{
+    display:flex; gap:.4rem; margin-top:1rem; flex-wrap:wrap;
+  }
+  nav.tabs button{
+    font:inherit; font-family:var(--font-display); font-weight:600; font-size:.92rem;
+    background:transparent; color:var(--fg-muted); border:1px solid var(--border);
+    border-radius:999px; padding:.5rem 1rem; cursor:pointer;
+  }
+  nav.tabs button[aria-selected="true"]{
+    background:var(--accent); color:var(--accent-ink); border-color:transparent;
+  }
+  nav.tabs button:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+
+  main{padding-top:1.25rem;}
+
+  .round-row{
+    display:flex; flex-wrap:wrap; gap:.4rem; margin-bottom:1.25rem;
+  }
+  .round-row button{
+    font:inherit; font-family:var(--font-display); font-weight:600;
+    width:2.25rem; height:2.25rem; border-radius:8px;
+    border:1px solid var(--border); background:var(--surface); color:var(--fg);
+    cursor:pointer; font-size:.95rem;
+  }
+  .round-row button[aria-current="true"]{
+    background:var(--accent); color:var(--accent-ink); border-color:transparent;
+  }
+  .round-row button[disabled]{
+    opacity:.4; cursor:not-allowed;
+  }
+
+  .upcoming{
+    color:var(--fg-muted); font-size:.95rem; background:var(--surface);
+    border:1px dashed var(--border); border-radius:12px; padding:1.5rem; text-align:center;
+  }
+
+  .court-grid{
+    display:grid; grid-template-columns:repeat(2,1fr); gap:.75rem;
+  }
+  @media (max-width:640px){ .court-grid{grid-template-columns:1fr;} }
+
+  .court-card{
+    background:var(--surface); border:1px solid var(--border); border-radius:14px;
+    padding:.85rem .95rem; min-width:0;
+  }
+  .court-card .court-label{
+    font-size:.72rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--fg-muted); margin-bottom:.5rem;
+  }
+  .team-row{
+    display:flex; align-items:center; justify-content:space-between; gap:.6rem;
+    padding:.4rem .55rem; border-radius:9px; min-width:0;
+  }
+  .team-row + .team-row{margin-top:.3rem;}
+  .team-row.win{background:var(--win-bg);}
+  .team-names{min-width:0; overflow-wrap:anywhere; font-weight:600; font-size:.92rem; line-height:1.3;}
+  .team-row.win .team-names{color:var(--fg);}
+  .score{
+    font-family:var(--font-display); font-weight:700; font-size:1.3rem; flex:none;
+  }
+  .team-row.win .score{color:var(--accent); -webkit-text-stroke:0;}
+
+  .table-wrap{overflow-x:auto;}
+  table.standings{
+    width:100%; border-collapse:collapse; font-size:.94rem; min-width:360px;
+  }
+  table.standings th, table.standings td{
+    text-align:left; padding:.55rem .6rem; border-bottom:1px solid var(--border);
+    white-space:nowrap;
+  }
+  table.standings th{
+    font-family:var(--font-display); font-size:.78rem; letter-spacing:.04em;
+    text-transform:uppercase; color:var(--fg-muted); cursor:pointer; user-select:none;
+  }
+  table.standings th.sorted{color:var(--fg);}
+  table.standings td.name{white-space:normal; font-weight:600;}
+  table.standings td.num, table.standings th.num{text-align:right;}
+  table.standings tbody tr:last-child td{border-bottom:none;}
+  .rank-cell{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:1.6rem; height:1.6rem; border-radius:50%; font-weight:700; font-size:.82rem;
+  }
+  tr[data-rank="1"] .rank-cell{background:var(--rank1); color:#2a2000;}
+  tr[data-rank="2"] .rank-cell{background:var(--rank2); color:#20262b;}
+  tr[data-rank="3"] .rank-cell{background:var(--rank3); color:#2a1700;}
+  .delta{font-size:.78rem; font-weight:700; margin-left:.35rem;}
+  .delta.up{color:var(--accent);}
+  .delta.down{color:#d9564a;}
+  .delta.flat{color:var(--fg-muted);}
+
+  footer{
+    margin-top:2.5rem; color:var(--fg-muted); font-size:.82rem; line-height:1.5;
+    border-top:1px solid var(--border); padding-top:1rem;
+  }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <h1><span class="ball">●</span> Padelresultat</h1>
+      <span class="meta-pill" id="metaPill"></span>
+    </div>
+    <div class="tsel" id="tournamentSelectWrap" hidden>
+      Turnering:
+      <select id="tournamentSelect"></select>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Vyer">
+      <button role="tab" data-tab="resultat">Resultat</button>
+      <button role="tab" data-tab="tabell">Tabell</button>
+      <button role="tab" data-tab="maraton">Maratontabell</button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <p class="upcoming">Läser in resultat…</p>
+  </main>
+
+  <footer>
+    Amerikanska americano-poäng: varje spelare får sitt lags antal vunna game i varje match. Maratontabellen räknar ihop alla turneringar en spelare varit med i — nya spelare kan hoppa in när som helst.
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var state = { data:null, tab:"resultat", tournamentId:null, round:null };
+
+  var TABS = ["resultat","tabell","maraton"];
+
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  function currentTournament(){
+    if(!state.data) return null;
+    return state.data.tournaments.find(function(t){ return t.id===state.tournamentId; }) || null;
+  }
+
+  // cumulative individual points through round N (inclusive), for one tournament
+  function standingsThrough(t, roundN){
+    var totals = {}; // name -> {points, played}
+    t.rounds.forEach(function(r){
+      if(r.round > roundN) return;
+      r.matches.forEach(function(m){
+        [[m.team1, m.score1],[m.team2, m.score2]].forEach(function(pair){
+          pair[0].forEach(function(name){
+            if(!totals[name]) totals[name] = {name:name, points:0, played:0};
+            totals[name].points += pair[1];
+            totals[name].played += 1;
+          });
+        });
+      });
+    });
+    var list = Object.values(totals);
+    list.sort(function(a,b){ return b.points - a.points || a.name.localeCompare(b.name,'sv'); });
+    list.forEach(function(p,i){ p.rank = i+1; });
+    return list;
+  }
+
+  function marathonStandings(data){
+    var totals = {};
+    data.tournaments.forEach(function(t){
+      var seen = {};
+      t.rounds.forEach(function(r){
+        r.matches.forEach(function(m){
+          [[m.team1, m.score1],[m.team2, m.score2]].forEach(function(pair){
+            pair[0].forEach(function(name){
+              if(!totals[name]) totals[name] = {name:name, points:0, played:0, tournaments:0};
+              totals[name].points += pair[1];
+              totals[name].played += 1;
+              seen[name] = true;
+            });
+          });
+        });
+      });
+      Object.keys(seen).forEach(function(name){ totals[name].tournaments += 1; });
+    });
+    var list = Object.values(totals).map(function(p){
+      p.avg = p.played ? p.points / p.played : 0;
+      return p;
+    });
+    return list;
+  }
+
+  function render(){
+    var main = document.getElementById("main");
+    var t = currentTournament();
+
+    // header meta + tournament selector
+    var selWrap = document.getElementById("tournamentSelectWrap");
+    var sel = document.getElementById("tournamentSelect");
+    if(state.data.tournaments.length > 1){
+      selWrap.hidden = false;
+      sel.innerHTML = state.data.tournaments.map(function(tt){
+        return '<option value="'+esc(tt.id)+'"'+(tt.id===state.tournamentId?' selected':'')+'>'+esc(tt.name)+'</option>';
+      }).join("");
+    } else {
+      selWrap.hidden = true;
+    }
+
+    var metaPill = document.getElementById("metaPill");
+    if(state.tab === "maraton"){
+      metaPill.textContent = state.data.tournaments.length + (state.data.tournaments.length===1 ? " turnering" : " turneringar");
+    } else if(t){
+      metaPill.textContent = t.gameType + " · " + t.numPlayers + " spelare";
+    } else {
+      metaPill.textContent = "";
+    }
+
+    document.querySelectorAll('nav.tabs button').forEach(function(b){
+      b.setAttribute('aria-selected', String(b.dataset.tab === state.tab));
+    });
+
+    if(state.tab === "maraton"){
+      renderMarathon(main);
+      return;
+    }
+    if(!t){ main.innerHTML = '<p class="upcoming">Ingen turnering vald.</p>'; return; }
+    if(state.tab === "resultat") renderResultat(main, t);
+    else renderTabell(main, t);
+  }
+
+  function roundPicker(t, onPick){
+    var row = document.createElement("div");
+    row.className = "round-row";
+    for(var i=1; i<=t.totalRounds; i++){
+      (function(i){
+        var btn = document.createElement("button");
+        btn.textContent = i;
+        var played = i <= t.roundsPlayed;
+        if(!played) btn.disabled = true;
+        if(i === state.round) btn.setAttribute("aria-current","true");
+        btn.addEventListener("click", function(){ onPick(i); });
+        row.appendChild(btn);
+      })(i);
+    }
+    return row;
+  }
+
+  function renderResultat(main, t){
+    if(state.round == null || state.round > t.roundsPlayed) state.round = t.roundsPlayed;
+    main.innerHTML = "";
+    main.appendChild(roundPicker(t, function(i){ state.round = i; render(); }));
+
+    var r = t.rounds.find(function(rr){ return rr.round === state.round; });
+    if(!r){
+      var p = document.createElement("p");
+      p.className = "upcoming";
+      p.textContent = "Runda " + state.round + " är inte spelad än.";
+      main.appendChild(p);
+      return;
+    }
+    var grid = document.createElement("div");
+    grid.className = "court-grid";
+    r.matches.slice().sort(function(a,b){return a.court-b.court;}).forEach(function(m){
+      var card = document.createElement("div");
+      card.className = "court-card";
+      var win1 = m.score1 > m.score2, win2 = m.score2 > m.score1;
+      card.innerHTML =
+        '<div class="court-label">Bana ' + m.court + '</div>' +
+        teamRow(m.team1, m.score1, win1) +
+        teamRow(m.team2, m.score2, win2);
+      grid.appendChild(card);
+    });
+    main.appendChild(grid);
+  }
+
+  function teamRow(team, score, win){
+    return '<div class="team-row'+(win?' win':'')+'">' +
+      '<div class="team-names">' + team.map(esc).join(' &amp; ') + '</div>' +
+      '<div class="score tabular">' + score + '</div>' +
+    '</div>';
+  }
+
+  function renderTabell(main, t){
+    if(state.round == null || state.round > t.roundsPlayed) state.round = t.roundsPlayed;
+    main.innerHTML = "";
+    main.appendChild(roundPicker(t, function(i){ state.round = i; render(); }));
+
+    var list = standingsThrough(t, state.round);
+    var prev = state.round > 1 ? standingsThrough(t, state.round - 1) : null;
+    var prevRank = {};
+    if(prev) prev.forEach(function(p){ prevRank[p.name] = p.rank; });
+
+    var tableWrap = document.createElement("div");
+    tableWrap.className = "table-wrap";
+    var rows = list.map(function(p){
+      var d = "";
+      if(prevRank[p.name] != null){
+        var diff = prevRank[p.name] - p.rank;
+        if(diff > 0) d = '<span class="delta up tabular">▲'+diff+'</span>';
+        else if(diff < 0) d = '<span class="delta down tabular">▼'+(-diff)+'</span>';
+        else d = '<span class="delta flat">–</span>';
+      }
+      return '<tr data-rank="'+p.rank+'">' +
+        '<td class="num"><span class="rank-cell">'+p.rank+'</span></td>' +
+        '<td class="name">'+esc(p.name)+d+'</td>' +
+        '<td class="num tabular">'+p.played+'</td>' +
+        '<td class="num tabular"><strong>'+p.points+'</strong></td>' +
+      '</tr>';
+    }).join("");
+    tableWrap.innerHTML =
+      '<table class="standings"><thead><tr>' +
+      '<th class="num">#</th><th>Namn</th><th class="num">Matcher</th><th class="num">Poäng</th>' +
+      '</tr></thead><tbody>' + rows + '</tbody></table>';
+    main.appendChild(tableWrap);
+  }
+
+  function renderMarathon(main){
+    var list = marathonStandings(state.data);
+    var sortKey = state.marathonSort || "points";
+    var sorted = list.slice().sort(function(a,b){
+      return b[sortKey]-a[sortKey] || b.points - a.points || a.name.localeCompare(b.name,'sv');
+    });
+    sorted.forEach(function(p,i){ p.rank = i+1; });
+
+    main.innerHTML = "";
+    var tableWrap = document.createElement("div");
+    tableWrap.className = "table-wrap";
+    var rows = sorted.map(function(p){
+      return '<tr data-rank="'+p.rank+'">' +
+        '<td class="num"><span class="rank-cell">'+p.rank+'</span></td>' +
+        '<td class="name">'+esc(p.name)+'</td>' +
+        '<td class="num tabular">'+p.tournaments+'</td>' +
+        '<td class="num tabular">'+p.played+'</td>' +
+        '<td class="num tabular"><strong>'+p.points+'</strong></td>' +
+        '<td class="num tabular">'+p.avg.toFixed(1)+'</td>' +
+      '</tr>';
+    }).join("");
+    tableWrap.innerHTML =
+      '<table class="standings"><thead><tr>' +
+      '<th class="num">#</th><th>Namn</th>' +
+      '<th class="num" data-key="tournaments">Turn.</th>' +
+      '<th class="num" data-key="played">Matcher</th>' +
+      '<th class="num" data-key="points">Poäng</th>' +
+      '<th class="num" data-key="avg">Snitt</th>' +
+      '</tr></thead><tbody>' + rows + '</tbody></table>';
+    main.appendChild(tableWrap);
+
+    tableWrap.querySelectorAll('th[data-key]').forEach(function(th){
+      th.classList.toggle('sorted', th.dataset.key === sortKey);
+      th.addEventListener('click', function(){
+        state.marathonSort = th.dataset.key;
+        render();
+      });
+    });
+  }
+
+  function setTab(tab){
+    state.tab = tab;
+    state.round = null;
+    if(location.hash.slice(1) !== tab) location.hash = tab;
+    render();
+  }
+
+  document.querySelectorAll('nav.tabs button').forEach(function(b){
+    b.addEventListener('click', function(){ setTab(b.dataset.tab); });
+  });
+  document.getElementById('tournamentSelect').addEventListener('change', function(e){
+    state.tournamentId = e.target.value;
+    state.round = null;
+    render();
+  });
+
+  window.addEventListener('hashchange', function(){
+    var h = location.hash.slice(1);
+    if(TABS.indexOf(h) !== -1 && h !== state.tab){
+      state.tab = h; state.round = null; render();
+    }
+  });
+
+  fetch('data.json').then(function(r){ return r.json(); }).then(function(data){
+    state.data = data;
+    state.tournamentId = data.tournaments[data.tournaments.length-1].id;
+    var h = location.hash.slice(1);
+    state.tab = TABS.indexOf(h) !== -1 ? h : "resultat";
+    render();
+  }).catch(function(err){
+    document.getElementById('main').innerHTML =
+      '<p class="upcoming">Kunde inte läsa in resultaten just nu.</p>';
+  });
+})();
+</script>
