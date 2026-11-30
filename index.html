@@ -197,11 +197,49 @@
     margin-top:2.5rem; color:var(--fg-muted); font-size:.82rem; line-height:1.5;
     border-top:1px solid var(--border); padding-top:1rem;
   }
+
+  .gate{
+    min-height:100svh; display:flex; align-items:center; justify-content:center;
+    padding-block:2rem;
+  }
+  .gate-card{
+    width:100%; max-width:340px; background:var(--surface); border:1px solid var(--border);
+    border-radius:16px; padding:1.75rem; text-align:center;
+  }
+  .gate-card .ball{color:var(--accent); font-size:1.5rem;}
+  .gate-card h1{font-size:1.25rem; margin:.5rem 0 .25rem;}
+  .gate-card p{color:var(--fg-muted); font-size:.92rem; margin:0 0 1.25rem;}
+  .gate-card input[type="password"]{
+    width:100%; font:inherit; font-size:1rem; padding:.6rem .75rem; border-radius:9px;
+    border:1px solid var(--border); background:var(--bg); color:var(--fg); text-align:center;
+    letter-spacing:.05em;
+  }
+  .gate-card button{
+    width:100%; margin-top:.6rem; font:inherit; font-family:var(--font-display); font-weight:600;
+    padding:.6rem .75rem; border-radius:9px; border:none; background:var(--accent);
+    color:var(--accent-ink); cursor:pointer; font-size:.95rem;
+  }
+  .gate-error{
+    color:#d9564a !important; font-size:.85rem !important; margin:.75rem 0 0 !important;
+  }
 </style>
 </head>
 <body>
 
-<div class="wrap">
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <div class="ball">●</div>
+    <h1>Padelresultat</h1>
+    <p>Ange lösenord för att se matcher och tabeller.</p>
+    <form id="gateForm">
+      <input type="password" id="gatePw" autocomplete="off" placeholder="Lösenord" autofocus>
+      <button type="submit">Lås upp</button>
+      <p class="gate-error" id="gateError" hidden>Fel lösenord, försök igen.</p>
+    </form>
+  </div>
+</div>
+
+<div class="wrap" id="appWrap" hidden>
   <header class="top">
     <div class="brand">
       <h1><span class="ball">●</span> Padelresultat</h1>
@@ -479,16 +517,75 @@
     }
   });
 
-  fetch('data.json').then(function(r){ return r.json(); }).then(function(data){
-    state.data = data;
-    state.tournamentId = data.tournaments[data.tournaments.length-1].id;
-    var h = location.hash.slice(1);
-    state.tab = TABS.indexOf(h) !== -1 ? h : "resultat";
-    render();
-  }).catch(function(err){
-    document.getElementById('main').innerHTML =
-      '<p class="upcoming">Kunde inte läsa in resultaten just nu.</p>';
+  function loadData(){
+    fetch('data.json').then(function(r){ return r.json(); }).then(function(data){
+      state.data = data;
+      state.tournamentId = data.tournaments[data.tournaments.length-1].id;
+      var h = location.hash.slice(1);
+      state.tab = TABS.indexOf(h) !== -1 ? h : "resultat";
+      render();
+    }).catch(function(err){
+      document.getElementById('main').innerHTML =
+        '<p class="upcoming">Kunde inte läsa in resultaten just nu.</p>';
+    });
+  }
+
+  // --- Simple access gate ---------------------------------------------
+  // Note: this is a light deterrent, not real security. The page and its
+  // data file are plain static files, so anyone who inspects the source
+  // or guesses the data.json URL can bypass this. It only keeps the
+  // content from being stumbled on by casual visitors.
+  var PW_HASH = "b7adec8eeaef327d465443dfc9a4f16e33a551646e39272d823f58349544453d";
+  var UNLOCK_KEY = "padelresultat_unlocked";
+
+  function sha256Hex(str){
+    var data = new TextEncoder().encode(str);
+    return crypto.subtle.digest("SHA-256", data).then(function(buf){
+      return Array.prototype.map.call(new Uint8Array(buf), function(b){
+        return b.toString(16).padStart(2,"0");
+      }).join("");
+    });
+  }
+
+  function isUnlocked(){
+    try{ return localStorage.getItem(UNLOCK_KEY) === "1"; }catch(e){ return false; }
+  }
+  function rememberUnlocked(){
+    try{ localStorage.setItem(UNLOCK_KEY, "1"); }catch(e){}
+  }
+
+  function unlock(){
+    document.getElementById("gate").hidden = true;
+    document.getElementById("appWrap").hidden = false;
+    loadData();
+  }
+
+  var gateForm = document.getElementById("gateForm");
+  var gatePw = document.getElementById("gatePw");
+  var gateError = document.getElementById("gateError");
+  gateForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    var val = gatePw.value;
+    if(!window.crypto || !window.crypto.subtle){
+      // very old browser without SubtleCrypto: fall back to a direct check
+      if(val === "RejoiceP4del!"){ rememberUnlocked(); unlock(); }
+      else { gateError.hidden = false; gatePw.value = ""; gatePw.focus(); }
+      return;
+    }
+    sha256Hex(val).then(function(hex){
+      if(hex === PW_HASH){
+        rememberUnlocked();
+        unlock();
+      } else {
+        gateError.hidden = false;
+        gatePw.value = "";
+        gatePw.focus();
+      }
+    });
   });
+
+  if(isUnlocked()) unlock();
+  else gatePw.focus();
 })();
 </script>
 </body>
